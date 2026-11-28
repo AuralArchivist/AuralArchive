@@ -439,9 +439,10 @@ class AudibleLibraryClient:
         }
 
         self.download_progress_store[download_id] = progress_data
+        # 'message' is a reserved LogRecord attribute, so it can't go in extra as-is.
         self.logger.debug(
             "Stored download progress",
-            extra=progress_data
+            extra={("progress_message" if k == "message" else k): v for k, v in progress_data.items()}
         )
 
     

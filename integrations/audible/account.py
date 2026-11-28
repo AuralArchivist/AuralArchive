@@ -126,7 +126,7 @@ class AudibleAccount:
             if not self.auth:
                 success, message = self.load_saved_auth()
                 if not success:
-                    self.logger.error("Cannot create Audible client", extra={"message": message})
+                    self.logger.error("Cannot create Audible client", extra={"reason": message})
                     return None
             
             return audible.Client(auth=self.auth)
