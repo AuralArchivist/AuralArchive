@@ -358,7 +358,7 @@ class AutomaticDownloadService:
                     extra={
                         "title": book.get("title"),
                         "asin": book.get("asin"),
-                        "message": result.get("message"),
+                        "reason": result.get("message"),
                     },
                 )
 
