@@ -183,8 +183,9 @@ def _pick_next(current: float, candidates) -> Optional[Tuple[str, str, str]]:
 
 # --- Display ----------------------------------------------------------------------
 
-def _play_url(item_id: str) -> Optional[str]:
-    url = connection.get_settings()['url']
+def _play_url(item_id: str, url: Optional[str] = None) -> Optional[str]:
+    if url is None:
+        url = connection.get_settings()['url']
     return f"{url}/item/{item_id}" if url and item_id else None
 
 
@@ -199,11 +200,12 @@ def library_page_context() -> Dict[int, Dict[str, Any]]:
         )).fetchall()
     progress = {r[0]: (r[1] or 0, bool(r[2])) for r in rows}
     context = {}
+    base_url = connection.get_settings()['url']  # read config once, not per book
     for book_id, item_id in links:
         value, finished = progress.get(book_id, (0, False))
         state = 'finished' if finished else ('in_progress' if value > 0 else 'not_started')
         context[book_id] = {'abs_linked': True, 'abs_state': state, 'abs_progress': round(value, 4),
-                            'abs_play_url': _play_url(item_id)}
+                            'abs_play_url': _play_url(item_id, base_url)}
     return context
 
 
