@@ -288,9 +288,21 @@ class AudibleDownloadHelper:
             label=f"license request for {asin}",
         )
         self._raise_if_cancelled()
+
+        content_license = (license_response or {}).get("content_license") or {}
+        status = content_license.get("status_code")
+        if status and status != "Granted":
+            reasons = [
+                r.get("message") for r in (content_license.get("license_denial_reasons") or [])
+                if isinstance(r, dict) and r.get("message")
+            ]
+            detail = "; ".join(reasons) or content_license.get("message") or "no reason given"
+            raise Exception(f"Audible license {status} for {asin}: {detail}")
+        if "content_url" not in (content_license.get("content_metadata") or {}):
+            raise Exception(f"Audible license for {asin} has no download URL (status: {status or 'unknown'})")
         self.logger.info("AAXC license obtained", extra={"asin": asin})
 
-        content_metadata = license_response["content_license"]["content_metadata"]
+        content_metadata = content_license["content_metadata"]
         url = content_metadata["content_url"]["offline_url"]
         codec = content_metadata["content_reference"]["content_format"]
         extension = "mp3" if codec.lower() == "mpeg" else "aaxc"
